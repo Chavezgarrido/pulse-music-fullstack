@@ -1,0 +1,51 @@
+services:
+  mysql-db:
+    image: mysql:8.4
+    container_name: pulse-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: pulse_music
+      MYSQL_USER: pulse_user
+      MYSQL_PASSWORD: pulse_pass
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./pulse_music.sql:/docker-entrypoint-initdb.d/pulse_music.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./pulse-backend
+    container_name: pulse-backend
+    restart: unless-stopped
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/pulse_music?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: pulse_user
+      SPRING_DATASOURCE_PASSWORD: pulse_pass
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./pulse-frontend
+    container_name: pulse-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8080/api
+    volumes:
+      - ./pulse-frontend:/app
+      - /app/node_modules
+
+volumes:
+  mysql_data:

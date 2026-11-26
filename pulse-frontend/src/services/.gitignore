@@ -1,0 +1,17 @@
+# Node / React
+node_modules/
+dist/
+.env
+
+# Java / Maven / Spring Boot
+target/
+*.jar
+*.war
+.mvn/
+
+# IDEs y Sistema
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
