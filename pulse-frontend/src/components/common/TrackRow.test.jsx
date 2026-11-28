@@ -2,6 +2,7 @@ import React from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import TrackRow from './TrackRow'
+import { AuthProvider } from '../../context/AuthContext'
 import { PlayerProvider } from '../../context/PlayerContext'
 
 const dummyTrack = {
@@ -16,13 +17,15 @@ const dummyTrack = {
 describe('TrackRow Component', () => {
   it('debe mostrar el título, artista, álbum y duración formateada', () => {
     render(
-      <PlayerProvider>
-        <table>
-          <tbody>
-            <TrackRow track={dummyTrack} index={0} onPlay={vi.fn()} />
-          </tbody>
-        </table>
-      </PlayerProvider>
+      <AuthProvider>
+        <PlayerProvider>
+          <table>
+            <tbody>
+              <TrackRow track={dummyTrack} index={0} onPlay={vi.fn()} />
+            </tbody>
+          </table>
+        </PlayerProvider>
+      </AuthProvider>
     )
 
     expect(screen.getByText('Under Pressure')).toBeInTheDocument()
@@ -34,13 +37,15 @@ describe('TrackRow Component', () => {
   it('debe llamar a onPlay al hacer clic en la fila', () => {
     const handlePlay = vi.fn()
     render(
-      <PlayerProvider>
-        <table>
-          <tbody>
-            <TrackRow track={dummyTrack} index={0} onPlay={handlePlay} />
-          </tbody>
-        </table>
-      </PlayerProvider>
+      <AuthProvider>
+        <PlayerProvider>
+          <table>
+            <tbody>
+              <TrackRow track={dummyTrack} index={0} onPlay={handlePlay} />
+            </tbody>
+          </table>
+        </PlayerProvider>
+      </AuthProvider>
     )
 
     fireEvent.click(screen.getByText('Under Pressure'))
