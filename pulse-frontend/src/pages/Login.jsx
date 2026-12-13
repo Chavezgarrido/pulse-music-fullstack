@@ -31,7 +31,7 @@ export default function Login() {
   };
 
   return (
-    <div className="bg-black text-white vh-100 d-flex align-items-center justify-content-center m-0 p-3">
+    <main className="bg-black text-white vh-100 d-flex align-items-center justify-content-center m-0 p-3">
       <div className="auth-card">
         <div className="text-center mb-4">
           <div
@@ -54,7 +54,7 @@ export default function Login() {
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
+            <label htmlFor="login-email" className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
               Correo electrónico
             </label>
             <div className="input-group">
@@ -63,6 +63,9 @@ export default function Login() {
               </span>
               <input
                 type="email"
+                id="login-email"
+                name="email"
+                autoComplete="email"
                 className="form-control search-input border-start-0 rounded-0"
                 placeholder="nombre@ejemplo.com"
                 value={email}
@@ -74,7 +77,7 @@ export default function Login() {
           </div>
 
           <div className="mb-4">
-            <label className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
+            <label htmlFor="login-password" className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
               Contraseña
             </label>
             <div className="input-group">
@@ -83,6 +86,9 @@ export default function Login() {
               </span>
               <input
                 type="password"
+                id="login-password"
+                name="password"
+                autoComplete="current-password"
                 className="form-control search-input border-start-0 rounded-0"
                 placeholder="••••••••"
                 value={password}
@@ -111,6 +117,6 @@ export default function Login() {
           </span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

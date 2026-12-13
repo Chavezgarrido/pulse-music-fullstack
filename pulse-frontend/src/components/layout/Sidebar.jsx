@@ -28,7 +28,7 @@ export default function Sidebar() {
           <span className="fw-bold fs-5 text-white tracking-wide">Pulse</span>
         </div>
 
-        <nav>
+        <nav aria-label="Navegación principal">
           <ul className="nav flex-column gap-1">
             <li>
               <NavLink

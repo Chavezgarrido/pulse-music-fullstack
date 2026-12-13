@@ -145,7 +145,7 @@ export default function Home() {
         <div className="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
           {GENRES.map((g) => (
             <div key={g.title} className="col">
-              <div
+              <article
                 className="song-card h-100 position-relative cursor-pointer"
                 onClick={() => handleSelectGenre(g.term)}
               >
@@ -155,7 +155,7 @@ export default function Home() {
                 </span>
                 <h6 className="text-white fw-bold mb-0 text-truncate">{g.title}</h6>
                 <span className="text-muted-pulse extra-small">{g.subtitle}</span>
-              </div>
+              </article>
             </div>
           ))}
         </div>
