@@ -23,8 +23,10 @@ export default function Header() {
           <i className="bi bi-search"></i>
         </span>
         <input
-          type="text"
+          type="search"
           className="form-control search-input border-start-0 rounded-0"
+          aria-label="Buscar canciones o artistas"
+          autoComplete="off"
           placeholder="Buscar canciones o artistas..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}

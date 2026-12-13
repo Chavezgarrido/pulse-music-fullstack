@@ -50,7 +50,7 @@ export default function Register() {
   };
 
   return (
-    <div className="bg-black text-white vh-100 d-flex align-items-center justify-content-center m-0 p-3">
+    <main className="bg-black text-white vh-100 d-flex align-items-center justify-content-center m-0 p-3">
       <div className="auth-card">
         <div className="text-center mb-4">
           <div
@@ -73,7 +73,7 @@ export default function Register() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="mb-3">
-            <label className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
+            <label htmlFor="register-name" className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
               Nombre completo
             </label>
             <div className="input-group">
@@ -82,6 +82,9 @@ export default function Register() {
               </span>
               <input
                 type="text"
+                id="register-name"
+                name="name"
+                autoComplete="name"
                 className="form-control search-input border-start-0 rounded-0"
                 placeholder="Tu nombre"
                 value={name}
@@ -93,7 +96,7 @@ export default function Register() {
           </div>
 
           <div className="mb-3">
-            <label className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
+            <label htmlFor="register-email" className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
               Correo electrónico
             </label>
             <div className="input-group">
@@ -102,6 +105,9 @@ export default function Register() {
               </span>
               <input
                 type="email"
+                id="register-email"
+                name="email"
+                autoComplete="email"
                 className="form-control search-input border-start-0 rounded-0"
                 placeholder="nombre@ejemplo.com"
                 value={email}
@@ -113,7 +119,7 @@ export default function Register() {
           </div>
 
           <div className="mb-3">
-            <label className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
+            <label htmlFor="register-password" className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
               Contraseña
             </label>
             <div className="input-group">
@@ -122,6 +128,9 @@ export default function Register() {
               </span>
               <input
                 type="password"
+                id="register-password"
+                name="password"
+                autoComplete="new-password"
                 className="form-control search-input border-start-0 rounded-0"
                 placeholder="Mínimo 6 caracteres"
                 value={password}
@@ -133,7 +142,7 @@ export default function Register() {
           </div>
 
           <div className="mb-4">
-            <label className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
+            <label htmlFor="register-confirm" className="form-label text-muted-pulse extra-small fw-bold text-uppercase">
               Confirmar contraseña
             </label>
             <div className="input-group">
@@ -142,6 +151,9 @@ export default function Register() {
               </span>
               <input
                 type="password"
+                id="register-confirm"
+                name="confirm"
+                autoComplete="new-password"
                 className="form-control search-input border-start-0 rounded-0"
                 placeholder="Repite tu contraseña"
                 value={confirmPassword}
@@ -170,6 +182,6 @@ export default function Register() {
           </span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
