@@ -25,6 +25,7 @@ CREATE TABLE usuarios (
   nombre         VARCHAR(100)  NOT NULL,
   email          VARCHAR(150)  NOT NULL,
   password_hash  VARCHAR(255)  NOT NULL,
+  rol            ENUM('USER','ADMIN') NOT NULL DEFAULT 'USER',  -- rol de acceso (ROLE_USER / ROLE_ADMIN)
   creado_en      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_usuarios_email (email)   -- no se puede repetir el correo
@@ -135,6 +136,11 @@ INSERT INTO usuarios (nombre, email, password_hash) VALUES
   ('Cristóbal Gatica', 'cristobal@ejemplo.cl', '$2b$10$HASH_DE_EJEMPLO_CRISTOBAL'),
   ('Felipe Chávez',    'felipe@ejemplo.cl',    '$2b$10$HASH_DE_EJEMPLO_FELIPE'),
   ('Humberto Ramírez', 'humberto@ejemplo.cl',  '$2b$10$HASH_DE_EJEMPLO_HUMBERTO');
+
+-- Administrador de demostración (hash bcrypt real). Correo: admin@pulse.cl / Contraseña: Admin123!
+-- Cambiar esta contraseña si el sistema se usa fuera de la demo.
+INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES
+  ('Administrador Pulse', 'admin@pulse.cl', '$2a$10$4Dyx5huLdbWhJ.40XpazseO2FLI/nYUE.Z7LqgYPC7uewW9TypkWm', 'ADMIN');
 
 -- Cristóbal es Premium, Felipe es Free, Humberto se suscribió y canceló.
 INSERT INTO suscripciones (usuario_id, plan_id, estado, renovacion_automatica, fecha_inicio, fecha_fin) VALUES

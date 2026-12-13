@@ -59,7 +59,7 @@ public class AuthService {
         suscripcionRepository.save(suscripcionFree);
 
         String token = jwtService.generateToken(usuario);
-        return new AuthResponse(token, usuario.getNombre(), usuario.getEmail(), false);
+        return new AuthResponse(token, usuario.getNombre(), usuario.getEmail(), false, usuario.getRol().name());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -77,6 +77,19 @@ public class AuthService {
         boolean isPremium = suscripcionRepository.isUsuarioPremium(usuario.getId());
         String token = jwtService.generateToken(usuario);
 
-        return new AuthResponse(token, usuario.getNombre(), usuario.getEmail(), isPremium);
+        return new AuthResponse(token, usuario.getNombre(), usuario.getEmail(), isPremium, usuario.getRol().name());
+    }
+
+    /**
+     * Renovación del token: el usuario ya autenticado (con un token todavía válido)
+     * recibe uno nuevo con la vigencia completa, sin volver a ingresar la contraseña.
+     */
+    @Transactional(readOnly = true)
+    public AuthResponse refresh(Usuario actual) {
+        Usuario usuario = usuarioRepository.findById(actual.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado."));
+        boolean isPremium = suscripcionRepository.isUsuarioPremium(usuario.getId());
+        String token = jwtService.generateToken(usuario);
+        return new AuthResponse(token, usuario.getNombre(), usuario.getEmail(), isPremium, usuario.getRol().name());
     }
 }

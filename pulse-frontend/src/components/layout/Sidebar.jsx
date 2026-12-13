@@ -1,10 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { usePlayer } from '../../context/PlayerContext';
+import { useAuth } from '../../context/AuthContext';
 import { searchItunes } from '../../services/itunesApi';
 
 export default function Sidebar() {
   const { loadAndPlayTrack } = usePlayer();
+  const { isAdmin } = useAuth();
 
   const handlePlaylistClick = async (genre) => {
     const tracks = await searchItunes(genre, 15);
@@ -69,6 +71,18 @@ export default function Sidebar() {
                 <i className="bi bi-collection-play fs-5"></i> Tu biblioteca
               </NavLink>
             </li>
+            {isAdmin && (
+              <li>
+                <NavLink
+                  to="/admin"
+                  className={({ isActive }) =>
+                    `nav-link nav-link-pulse d-flex align-items-center gap-3 ${isActive ? 'active' : ''}`
+                  }
+                >
+                  <i className="bi bi-shield-lock fs-5"></i> Administración
+                </NavLink>
+              </li>
+            )}
           </ul>
         </nav>
 

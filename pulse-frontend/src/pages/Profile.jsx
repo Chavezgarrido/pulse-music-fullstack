@@ -3,12 +3,64 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Profile() {
-  const { user, isPremium, upgradeToPremium, cancelPremium, logout } = useAuth();
+  const { user, isPremium, upgradeToPremium, cancelPremium, logout, updateProfile, deleteAccount } = useAuth();
   const [showCheckout, setShowCheckout] = useState(false);
   const [metodo, setMetodo] = useState('tarjeta');
   const [numeroTarjeta, setNumeroTarjeta] = useState('4532 8810 9921 4410');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Edición del perfil (PUT /api/users/me) y eliminación de cuenta (DELETE /api/users/me)
+  const [editName, setEditName] = useState(user?.name || '');
+  const [editEmail, setEditEmail] = useState(user?.email || '');
+  const [editPassword, setEditPassword] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMsg, setProfileMsg] = useState(null);
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setProfileMsg(null);
+
+    if (!editName.trim() || !editEmail.trim()) {
+      setProfileMsg({ type: 'danger', text: 'El nombre y el correo son obligatorios.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editEmail.trim())) {
+      setProfileMsg({ type: 'danger', text: 'Ingresa un correo electrónico válido.' });
+      return;
+    }
+    if (editPassword && editPassword.length < 6) {
+      setProfileMsg({ type: 'danger', text: 'La nueva contraseña debe tener al menos 6 caracteres.' });
+      return;
+    }
+
+    setSavingProfile(true);
+    try {
+      await updateProfile(editName.trim(), editEmail.trim(), editPassword);
+      setEditPassword('');
+      setProfileMsg({ type: 'success', text: 'Tus datos se actualizaron correctamente.' });
+    } catch (err) {
+      setProfileMsg({ type: 'danger', text: err.message });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (
+      !window.confirm(
+        '¿Eliminar tu cuenta de forma permanente? Se borrarán tu suscripción, tus pagos y tus “me gusta”. Esta acción no se puede deshacer.'
+      )
+    ) {
+      return;
+    }
+    try {
+      await deleteAccount();
+      navigate('/login');
+    } catch (err) {
+      setProfileMsg({ type: 'danger', text: err.message });
+    }
+  };
 
   const handleToggleSubscription = async () => {
     if (isPremium) {
@@ -101,6 +153,86 @@ export default function Profile() {
           </div>
         </div>
       </section>
+
+      {/* Datos de la cuenta: editar perfil y eliminar cuenta */}
+      {user && (
+        <section className="mb-5" aria-labelledby="titulo-datos-cuenta">
+          <h5 id="titulo-datos-cuenta" className="text-white fw-bold mb-3">Datos de la cuenta</h5>
+          <div
+            className="p-4 rounded-0 text-white"
+            style={{ backgroundColor: 'var(--bg-card)', border: '1px solid #231c36' }}
+          >
+            {profileMsg && (
+              <div className={`alert alert-${profileMsg.type} py-2 small rounded-0`} role="alert">
+                {profileMsg.text}
+              </div>
+            )}
+            <form onSubmit={handleSaveProfile} noValidate>
+              <div className="row g-3 mb-3">
+                <div className="col-md-4">
+                  <label htmlFor="perfil-nombre" className="form-label text-muted-pulse extra-small">Nombre</label>
+                  <input
+                    id="perfil-nombre"
+                    type="text"
+                    className="form-control search-input rounded-0"
+                    autoComplete="name"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    disabled={savingProfile}
+                    required
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label htmlFor="perfil-correo" className="form-label text-muted-pulse extra-small">Correo electrónico</label>
+                  <input
+                    id="perfil-correo"
+                    type="email"
+                    className="form-control search-input rounded-0"
+                    autoComplete="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    disabled={savingProfile}
+                    required
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label htmlFor="perfil-password" className="form-label text-muted-pulse extra-small">
+                    Nueva contraseña (opcional)
+                  </label>
+                  <input
+                    id="perfil-password"
+                    type="password"
+                    className="form-control search-input rounded-0"
+                    autoComplete="new-password"
+                    placeholder="Déjala vacía para no cambiarla"
+                    value={editPassword}
+                    onChange={(e) => setEditPassword(e.target.value)}
+                    disabled={savingProfile}
+                  />
+                </div>
+              </div>
+              <div className="d-flex flex-wrap justify-content-between gap-2">
+                <button
+                  type="submit"
+                  className="btn text-white fw-bold rounded-0 px-4"
+                  style={{ backgroundColor: 'var(--purple-accent)' }}
+                  disabled={savingProfile}
+                >
+                  {savingProfile ? 'Guardando...' : 'Guardar cambios'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-danger rounded-0 px-4"
+                  onClick={handleDeleteAccount}
+                  disabled={savingProfile}
+                >
+                  <i className="bi bi-trash me-1"></i> Eliminar mi cuenta
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      )}
 
       {/* Planes de Membresía */}
       <section className="mb-5">

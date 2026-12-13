@@ -21,6 +21,8 @@ export async function apiFetch(endpoint, options = {}) {
   if (response.status === 401 || response.status === 403) {
     localStorage.removeItem('pulse_token')
     localStorage.removeItem('pulse_user')
+    // Avisa a AuthProvider para que el estado de React también cierre la sesión
+    window.dispatchEvent(new Event('pulse:session-expired'))
   }
 
   const data = await response.json().catch(() => null)

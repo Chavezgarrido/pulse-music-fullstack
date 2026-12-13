@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState } from 'react'
 import { apiFetch } from '../services/api'
 
 const AuthContext = createContext(null)
@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
       name: authData.name,
       email: authData.email,
       isPremium: authData.isPremium,
+      role: authData.role || 'USER',
     }
     localStorage.setItem('pulse_token', authData.token)
     localStorage.setItem('pulse_user', JSON.stringify(userData))
@@ -59,6 +60,52 @@ export function AuthProvider({ children }) {
     setUser(null)
     setIsPremium(false)
   }
+
+  const updateProfile = async (name, email, password) => {
+    const body = { name, email }
+    if (password) body.password = password
+    const data = await apiFetch('/users/me', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    })
+    saveSession(data)
+    return data
+  }
+
+  const deleteAccount = async () => {
+    await apiFetch('/users/me', { method: 'DELETE' })
+    logout()
+  }
+
+  // Renovación del token: pide uno nuevo mientras el actual siga vigente
+  const refreshSession = async () => {
+    const data = await apiFetch('/auth/refresh', { method: 'POST' })
+    saveSession(data)
+    return data
+  }
+
+  // Si apiFetch detecta un token vencido o rechazado, cerramos también el estado de React
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null)
+      setIsPremium(false)
+    }
+    window.addEventListener('pulse:session-expired', onExpired)
+    return () => window.removeEventListener('pulse:session-expired', onExpired)
+  }, [])
+
+  // Con sesión iniciada, renueva el token al cargar y luego cada 6 horas
+  useEffect(() => {
+    if (!user) return undefined
+    const renovar = () => refreshSession().catch(() => {})
+    const primera = setTimeout(renovar, 0)
+    const timer = setInterval(renovar, 6 * 60 * 60 * 1000)
+    return () => {
+      clearTimeout(primera)
+      clearInterval(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(user)])
 
   const upgradeToPremium = async (metodo, numeroTarjeta = null) => {
     const data = await apiFetch('/subscriptions/upgrade', {
@@ -92,11 +139,15 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isPremium,
+        isAdmin: user?.role === 'ADMIN',
         register,
         login,
         logout,
         upgradeToPremium,
         cancelPremium,
+        updateProfile,
+        deleteAccount,
+        refreshSession,
       }}
     >
       {children}
